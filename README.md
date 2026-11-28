@@ -25,18 +25,35 @@ hf-downloader/
 ├── pyproject.toml              # empacotamento + config (ruff, mypy, pytest)
 ├── requirements.txt
 ├── src/
-│   └── hf_downloader/          # pacote modular
-│       ├── __init__.py         # API publica
-│       ├── __main__.py         # python -m hf_downloader
-│       ├── environments.py     # deteccao de ambiente + diretorio base
-│       ├── auth.py             # resolucao do token por ambiente
-│       ├── paths.py            # destino + sanitizacao de caminhos
-│       ├── downloader.py       # nucleo do download
-│       ├── console.py          # saida UTF-8 segura
-│       ├── errors.py           # hierarquia de excecoes
-│       └── cli.py              # entrada interativa
+│   ├── hf_downloader/          # PACOTE ATIVO (copia da versao em versions/ACTIVE)
+│   │   ├── __init__.py         # API publica
+│   │   ├── __main__.py         # python -m hf_downloader
+│   │   ├── environments.py     # deteccao de ambiente + diretorio base
+│   │   ├── auth.py             # resolucao do token por ambiente
+│   │   ├── paths.py            # destino + sanitizacao de caminhos
+│   │   ├── downloader.py       # nucleo do download
+│   │   ├── console.py          # saida UTF-8 segura
+│   │   ├── errors.py           # hierarquia de excecoes
+│   │   └── cli.py              # entrada interativa
+│   └── versions/               # snapshots versionados do codigo-fonte
+│       ├── ACTIVE              # versao ativa (ex.: v0/v0.1)
+│       ├── README.md           # regras de versionamento
+│       ├── v0/v0.1/hf_downloader/
+│       └── v1/ v2/ v3/         # linhas principais reservadas
 └── tests/                      # pytest (nenhum teste acessa a rede)
 ```
+
+### Versionamento do código-fonte
+
+- O pacote **ativo** fica em `src/hf_downloader/` (importável como `src.hf_downloader`).
+- Os **snapshots** ficam em `src/versions/<linha>/<versao>/hf_downloader/`.
+- **`src/versions/ACTIVE`** aponta a versão corrente (ex.: `v0/v0.1`); o pacote ativo deve
+  ser uma cópia idêntica dessa versão.
+- **Regra de numeração:** a linha `v0` contém `v0.1` até `v0.9`; a partir daí, `v1`, `v2`,
+  `v3` são linhas principais. Crie uma pasta de versão **apenas quando ela existir** (evita
+  proliferação de diretórios).
+- Crie a versão, sincronize `src/hf_downloader/`, atualize `ACTIVE` e rode os testes. O teste
+  `tests/test_versions.py` valida a paridade ativo ↔ snapshot.
 
 - `hf_downloader.py` e mantido como **camada de compatibilidade**: expoe a mesma
   API publica e o mesmo uso (`python hf_downloader.py`, `from hf_downloader import
