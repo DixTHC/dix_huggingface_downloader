@@ -1,2 +1,4 @@
-huggingface-hub>=0.23.0
+# huggingface-hub >= 0.32.0 traz o hf_xet (Xet storage) para downloads acelerados.
+# O antigo hf_transfer foi descontinuado; a aceleracao agora e via hf_xet.
+huggingface-hub>=0.32.0
 python-dotenv>=1.0.0

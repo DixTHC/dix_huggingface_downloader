@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hf-downloader"
-version = "0.3.0"
+version = "0.4.0"
 description = "Download portavel (Windows/Linux/Colab/Kaggle) de modelos e datasets do Hugging Face."
 readme = "README.md"
 requires-python = ">=3.8"
@@ -12,7 +12,7 @@ license = { text = "MIT" }
 authors = [{ name = "hf-downloader" }]
 keywords = ["huggingface", "download", "colab", "kaggle"]
 dependencies = [
-    "huggingface-hub>=0.23.0",
+    "huggingface-hub>=0.32.0",
     "python-dotenv>=1.0.0",
 ]
 

@@ -11,6 +11,7 @@ plataforma e escolhe automaticamente o diretorio de destino.
 - Token por ambiente: `.env` (local) ou Secrets nativos (Colab/Kaggle)
 - Diretorio de destino automatico e sobrescrevivel por `HF_DOWNLOAD_DIR`
 - Download via `huggingface_hub` (`snapshot_download`, com `local_dir`)
+- Aceleracao nativa via `hf_xet` (Xet storage), incluida pelo `huggingface_hub` >= 0.32.0
 - Selecao de arquivos por padrao (`allow_patterns`, ex.: um unico `.gguf`)
 - Acesso anonimo a repositorios publicos (token opcional)
 - Modelos, datasets e spaces
@@ -160,7 +161,8 @@ download("meta-llama/Llama-2-7b")
 - A subpasta de destino e validada contra *path traversal* e caminhos absolutos.
 - A saida forca UTF-8 para evitar `UnicodeEncodeError` no console do Windows.
 - `local_dir` grava arquivos reais (sem depender de links simbolicos).
-- Se `hf_transfer` estiver instalado, o download acelerado e ativado sozinho.
+- A aceleracao de download usa o **hf_xet** (Xet storage), nativo do
+  `huggingface_hub` >= 0.32.0. O antigo `hf_transfer` esta **deprecado** e nao e mais usado.
 
 ## Testes
 

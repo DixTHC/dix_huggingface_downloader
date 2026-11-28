@@ -92,7 +92,7 @@ Baixa rápido no disco local e **publica** num repo HF (público = espaço amplo
 privado acima do free tier é cobrado):
 
 ```python
-!pip install -q -U "huggingface_hub[hf_transfer]"    # + acesso anonimo p/ publico
+!pip install -q -U "huggingface_hub"                 # traz o hf_xet (Xet storage)
 from huggingface_hub import HfApi
 api = HfApi(token="hf_xxx")  # se precisar de repo privado
 api.create_repo("seu-user/dolphin-gguf", repo_type="model", exist_ok=True)

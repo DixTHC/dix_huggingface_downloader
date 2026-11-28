@@ -1,8 +1,6 @@
 """Nucleo do download de repositorios do Hugging Face."""
 from __future__ import annotations
 
-import importlib.util
-import os
 from pathlib import Path
 
 from .auth import get_token
@@ -10,14 +8,6 @@ from .console import configure_stdout
 from .environments import Environment, detect_env, get_base_dir
 from .errors import DownloadError, TokenNotFoundError
 from .paths import build_destination
-
-
-def _maybe_enable_hf_transfer() -> None:
-    """Ativa o transfer acelerado apenas se hf_transfer estiver instalado."""
-    if os.getenv("HF_HUB_ENABLE_HF_TRANSFER") is None and (
-        importlib.util.find_spec("hf_transfer") is not None
-    ):
-        os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
 
 
 def _snapshot_download(**kwargs: object) -> str:
@@ -69,7 +59,10 @@ def download(
     base = get_base_dir(env)
     dest = build_destination(base, repo_id, subfolder)
     dest.mkdir(parents=True, exist_ok=True)
-    _maybe_enable_hf_transfer()
+
+    # A aceleracao de download e nativa via hf_xet (Xet storage), incluido
+    # automaticamente pelo huggingface_hub >= 0.32.0. O antigo hf_transfer
+    # esta deprecado e nao e mais utilizado.
 
     print(f"Ambiente detectado: {env}")
     print(f"Destino: {dest}")
