@@ -187,6 +187,11 @@ pip install pytest
 python -m pytest -q tests
 ~~~
 
+## Exemplos prontos
+
+- `examples/colab_basico.md` — células para clonar o repositório e usar a API (modelo, dataset, arquivo único, destino e erros).
+- `examples/colab_dolphin_gguf.md` — receita para baixar apenas o GGUF `Q4_K_M` do Dolphin 2.9.3 Mistral Nemo 12B.
+
 ## Licenca
 
 MIT License - veja [LICENSE](LICENSE) para detalhes.
