@@ -178,6 +178,44 @@ def test_download_offline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> No
     assert calls["repo_type"] == "model"
     assert calls["token"] == "hf_fake"
     assert calls["local_dir"] == dest
+    assert calls["allow_patterns"] is None
+
+
+def test_download_passes_allow_patterns(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    calls: dict[str, object] = {}
+
+    def fake_snapshot(**kwargs: object) -> str:
+        calls.update(kwargs)
+        return str(tmp_path)
+
+    _stub_download_deps(monkeypatch, tmp_path)
+    monkeypatch.setattr(downloader, "_snapshot_download", fake_snapshot)
+
+    download("dphn/dolphin-2.9.3-mistral-nemo-12b-gguf", allow_patterns="*.Q4_K_M.gguf")
+
+    assert calls["allow_patterns"] == "*.Q4_K_M.gguf"
+
+
+def test_download_anonymous_when_no_token(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls: dict[str, object] = {}
+
+    def fake_snapshot(**kwargs: object) -> str:
+        calls.update(kwargs)
+        return str(tmp_path)
+
+    def no_token(env: object = None) -> str:
+        raise TokenNotFoundError("sem token")
+
+    monkeypatch.setattr(downloader, "detect_env", lambda: ENV_LOCAL)
+    monkeypatch.setattr(downloader, "get_token", no_token)
+    monkeypatch.setattr(downloader, "get_base_dir", lambda env=None: tmp_path)
+    monkeypatch.setattr(downloader, "_snapshot_download", fake_snapshot)
+
+    download("user/model")
+
+    assert calls["token"] is None
 
 
 def test_download_wraps_errors(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

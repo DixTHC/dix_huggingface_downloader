@@ -8,7 +8,7 @@ from pathlib import Path
 from .auth import get_token
 from .console import configure_stdout
 from .environments import Environment, detect_env, get_base_dir
-from .errors import DownloadError
+from .errors import DownloadError, TokenNotFoundError
 from .paths import build_destination
 
 
@@ -40,6 +40,7 @@ def download(
     repo_id: str,
     repo_type: str = "model",
     subfolder: str | None = None,
+    allow_patterns: str | list[str] | None = None,
 ) -> Path:
     """Baixa um repositorio do Hugging Face para o diretorio do ambiente.
 
@@ -47,18 +48,24 @@ def download(
         repo_id: Identificador do repositorio (ex.: "usuario/modelo").
         repo_type: "model", "dataset", "space" ou "kernel".
         subfolder: Subpasta opcional de destino (relativa ao diretorio base).
+        allow_patterns: Filtro opcional de arquivos (globs), ex.:
+            "*Q4_K_M.gguf". Sem ele, o repositorio inteiro e baixado.
 
     Returns:
         O caminho local onde o conteudo foi salvo.
 
     Raises:
-        TokenNotFoundError: se o token nao for encontrado.
         InvalidSubpathError: se a subpasta for invalida.
         DownloadError: se o download falhar.
     """
     configure_stdout()
     env: Environment = detect_env()
-    token = get_token(env)
+    try:
+        token: str | None = get_token(env)
+    except TokenNotFoundError:
+        # Repositorios publicos nao exigem token; segue anonimamente.
+        token = None
+        print("HF_TOKEN nao encontrado; tentando acesso anonimo (somente repos publicos).")
     base = get_base_dir(env)
     dest = build_destination(base, repo_id, subfolder)
     dest.mkdir(parents=True, exist_ok=True)
@@ -74,6 +81,7 @@ def download(
             repo_type=repo_type,
             local_dir=dest,
             token=token,
+            allow_patterns=allow_patterns,
         )
     except KeyboardInterrupt:
         raise

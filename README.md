@@ -11,6 +11,8 @@ plataforma e escolhe automaticamente o diretorio de destino.
 - Token por ambiente: `.env` (local) ou Secrets nativos (Colab/Kaggle)
 - Diretorio de destino automatico e sobrescrevivel por `HF_DOWNLOAD_DIR`
 - Download via `huggingface_hub` (`snapshot_download`, com `local_dir`)
+- Selecao de arquivos por padrao (`allow_patterns`, ex.: um unico `.gguf`)
+- Acesso anonimo a repositorios publicos (token opcional)
 - Modelos, datasets e spaces
 - Estrutura modular (src-layout), pronta para evolucao e testes
 
@@ -90,6 +92,9 @@ from hf_downloader import download
 download("meta-llama/Llama-2-7b")                       # modelo
 download("squad", repo_type="dataset")                  # dataset
 download("google/gemma-2b", subfolder="models/gemma")   # subpasta de destino
+
+# Apenas um arquivo especifico (ex.: uma quantizacao GGUF):
+download("dphn/dolphin-2.9.3-mistral-nemo-12b-gguf", allow_patterns="*.Q4_K_M.gguf")
 ~~~
 
 ### Tratamento de erros (API tipada)
