@@ -38,8 +38,7 @@ hf-downloader/
 │   └── versions/               # snapshots versionados do codigo-fonte
 │       ├── ACTIVE              # versao ativa (ex.: v0/v0.1)
 │       ├── README.md           # regras de versionamento
-│       ├── v0/v0.1/hf_downloader/
-│       └── v1/ v2/ v3/         # linhas principais reservadas
+│       └── v0/v0.1/hf_downloader/
 └── tests/                      # pytest (nenhum teste acessa a rede)
 ```
 
@@ -64,7 +63,7 @@ hf-downloader/
 ## Instalacao
 
 ~~~bash
-git clone https://github.com/SEU_USUARIO/hf-downloader.git
+git clone https://github.com/DixTHC/dix_huggingface_downloader.git
 cd hf-downloader
 pip install -r requirements.txt
 cp .env.example .env
@@ -147,7 +146,7 @@ $env:HF_DOWNLOAD_DIR = "D:\modelos"
 ### Google Colab
 
 ~~~python
-!git clone https://github.com/SEU_USUARIO/hf-downloader.git
+!git clone https://github.com/DixTHC/dix_huggingface_downloader.git
 %cd hf-downloader
 !pip install -q -r requirements.txt
 
@@ -159,7 +158,7 @@ download("meta-llama/Llama-2-7b")
 ### Kaggle
 
 ~~~python
-!git clone https://github.com/SEU_USUARIO/hf-downloader.git
+!git clone https://github.com/DixTHC/dix_huggingface_downloader.git
 %cd hf-downloader
 !pip install -q -r requirements.txt
 

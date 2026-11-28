@@ -15,19 +15,16 @@ src/
     ├── v0/                     # linha principal 0
     │   └── v0.1/               # snapshot da versão 0.1
     │       └── hf_downloader/  # código da versão
-    ├── v1/                     # linha principal 1 (reservada)
-    ├── v2/                     # linha principal 2 (reservada)
-    └── v3/                     # linha principal 3 (reservada)
+    └── (v1/, v2/, v3/, ...)    # linhas principais futuras — criadas só quando existirem
 ```
 
 ## Regras de nomenclatura
 
-- **Linha principal (major):** `v0`, `v1`, `v2`, `v3`, ...
+- **Linha principal (major):** `v0`, `v1`, `v2`, `v3`, ... — cada pasta é criada
+  **apenas quando a versão existir** (não pré-crie pastas vazias "para reservar").
 - **Versões da v0:** `v0.1` até `v0.9`, **dentro** de `v0/`.
 - **A partir da v1:** a própria pasta é a versão (`v1/`, `v2/`, `v3/`); minors
   (ex.: `v1.1/`) só são criados **quando necessário**.
-- **Evite proliferação:** crie um diretório de versão **apenas quando a versão existir**.
-  Não pré-crie `v0.2`…`v0.9` vazios.
 
 ## Como funciona o "ativo"
 

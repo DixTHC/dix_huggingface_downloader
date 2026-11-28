@@ -9,7 +9,7 @@ description = "Download portavel (Windows/Linux/Colab/Kaggle) de modelos e datas
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
-authors = [{ name = "hf-downloader" }]
+authors = [{ name = "DixTHC" }]
 keywords = ["huggingface", "download", "colab", "kaggle"]
 dependencies = [
     "huggingface-hub>=0.32.0",
@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/SEU_USUARIO/hf-downloader"
+Homepage = "https://github.com/DixTHC/dix_huggingface_downloader"
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "ruff>=0.4", "mypy>=1.8"]

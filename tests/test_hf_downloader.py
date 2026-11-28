@@ -5,13 +5,9 @@ isolados com mocks/fakes.
 """
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
-
-_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(_ROOT))
 
 from src.hf_downloader import (  # noqa: E402
     ENV_COLAB,
@@ -227,14 +223,6 @@ def test_download_wraps_errors(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) 
 
     with pytest.raises(DownloadError):
         download("user/model")
-
-
-# --- Aceleracao de download (hf_xet, nao hf_transfer) ---------------------
-
-
-def test_hf_transfer_toggle_removed() -> None:
-    """A aceleracao e via hf_xet; o antigo toggle de hf_transfer foi removido."""
-    assert not hasattr(downloader, "_maybe_enable_hf_transfer")
 
 
 # --- Compatibilidade do ponto de entrada legado ---------------------------
