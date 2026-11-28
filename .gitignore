@@ -1,8 +1,18 @@
-# Ambiente
+# Ambiente / Secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+*.secret
+.netrc
+credentials.json
+secrets/
 .venv/
 venv/
 env/
+.conda/
 
 # Python
 __pycache__/
@@ -11,6 +21,9 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Downloads de modelos
 models/

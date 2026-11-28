@@ -1,19 +1,47 @@
-# 🤗 HF Downloader
+# HF Downloader
 
-Script Python compacto para download de modelos, datasets e spaces do Hugging Face com suporte automático a múltiplos ambientes: **Local**, **Kaggle** e **Google Colab**.
+Pacote Python **modular** para baixar modelos, datasets e spaces do Hugging
+Face, **portavel para Windows, Linux, Google Colab e Kaggle**. Detecta o
+ambiente em tempo de execucao, resolve o token pelo metodo nativo de cada
+plataforma e escolhe automaticamente o diretorio de destino.
 
-## ✨ Features
+## Features
 
-- 🔍 Detecção automática de ambiente (Local / Kaggle / Colab)
-- 🔐 Uso seguro de tokens via `.env`
-- 📁 Criação interativa de diretórios
-- 🚀 Download otimizado via `huggingface_hub`
-- 🎯 Suporte a modelos, datasets e spaces
-- 🎛️ Modo interativo e modo CLI com argumentos
-- 📋 Listagem de arquivos do repositório
-- 🎯 Filtros de download (apenas arquivos específicos)
+- Deteccao automatica de ambiente (Local / Colab / Kaggle)
+- Token por ambiente: `.env` (local) ou Secrets nativos (Colab/Kaggle)
+- Diretorio de destino automatico e sobrescrevivel por `HF_DOWNLOAD_DIR`
+- Download via `huggingface_hub` (`snapshot_download`, com `local_dir`)
+- Modelos, datasets e spaces
+- Estrutura modular (src-layout), pronta para evolucao e testes
 
-## 📦 Instalação
+## Estrutura do projeto
+
+```
+hf-downloader/
+├── hf_downloader.py            # ponto de entrada/compatibilidade (preservado)
+├── pyproject.toml              # empacotamento + config (ruff, mypy, pytest)
+├── requirements.txt
+├── src/
+│   └── hf_downloader/          # pacote modular
+│       ├── __init__.py         # API publica
+│       ├── __main__.py         # python -m hf_downloader
+│       ├── environments.py     # deteccao de ambiente + diretorio base
+│       ├── auth.py             # resolucao do token por ambiente
+│       ├── paths.py            # destino + sanitizacao de caminhos
+│       ├── downloader.py       # nucleo do download
+│       ├── console.py          # saida UTF-8 segura
+│       ├── errors.py           # hierarquia de excecoes
+│       └── cli.py              # entrada interativa
+└── tests/                      # pytest (nenhum teste acessa a rede)
+```
+
+- `hf_downloader.py` e mantido como **camada de compatibilidade**: expoe a mesma
+  API publica e o mesmo uso (`python hf_downloader.py`, `from hf_downloader import
+  download`) delegando ao pacote em `src/`.
+- Para evoluir/escalar, adicione modulos no pacote `src/hf_downloader/` e
+  reexporte o que for publico em `src/hf_downloader/__init__.py`.
+
+## Instalacao
 
 ~~~bash
 git clone https://github.com/SEU_USUARIO/hf-downloader.git
@@ -23,82 +51,119 @@ cp .env.example .env
 # Edite .env com seu token HF
 ~~~
 
-## 🔑 Configuração do Token
+Opcional — instalar como pacote (habilita `import hf_downloader` direto e o
+comando `python -m hf_downloader`):
 
-1. Copie o arquivo de exemplo:
-   ~~~bash
-   cp .env.example .env
-   ~~~
-2. Edite `.env` e adicione seu token:
-   ~~~
-   HF_TOKEN=hf_seu_token_aqui
-   ~~~
-   > Obtenha seu token em: https://huggingface.co/settings/tokens
+~~~bash
+pip install -e ".[dev]"
+~~~
 
-## 🚀 Uso
+## Token
 
-### Modo Interativo
+Em qualquer ambiente, `HF_TOKEN` na variavel de ambiente tem prioridade. Se
+nao existir, o script busca no metodo nativo da plataforma:
+
+| Ambiente | Como fornecer o token |
+|----------|-----------------------|
+| Local (Windows/Linux) | `.env` (`HF_TOKEN=...`) ou variavel de ambiente |
+| Google Colab | Secrets: **Painel lateral > Secrets > `HF_TOKEN`** |
+| Kaggle | Secrets: **Add-ons > Secrets > `HF_TOKEN`** |
+
+> Nunca passe o token por argumento de linha de comando e nunca o exponha no
+> codigo. Obtenha um token em: https://huggingface.co/settings/tokens
+
+## Uso
+
+### Local - interativo
+
 ~~~bash
 python hf_downloader.py
+# ou, se instalado:
+python -m hf_downloader
 ~~~
 
-### Modo CLI (argumentos)
+### Programatico (todos os ambientes, inclusive notebooks)
+
+~~~python
+from hf_downloader import download
+
+download("meta-llama/Llama-2-7b")                       # modelo
+download("squad", repo_type="dataset")                  # dataset
+download("google/gemma-2b", subfolder="models/gemma")   # subpasta de destino
+~~~
+
+### Tratamento de erros (API tipada)
+
+~~~python
+from hf_downloader import download, HFDownloaderError
+
+try:
+    download("meta-llama/Llama-2-7b")
+except HFDownloaderError as exc:   # TokenNotFoundError, InvalidSubpathError, DownloadError
+    print(exc)
+~~~
+
+## Comportamento por ambiente
+
+| Ambiente | Deteccao | Diretorio base |
+|----------|----------|----------------|
+| Local (Windows/Linux) | padrao | `./downloads` (relativo ao cwd) |
+| Google Colab | `COLAB_RELEASE_TAG` ou `/content` | `/content` |
+| Kaggle | `KAGGLE_KERNEL_RUN_TYPE` ou `/kaggle/working` | `/kaggle/working` |
+
+O diretorio base pode ser sobrescrito em qualquer ambiente:
+
 ~~~bash
-# Download de modelo
-python hf_downloader.py --repo meta-llama/Llama-2-7b --type model
+# Linux/macOS
+export HF_DOWNLOAD_DIR=/caminho/para/saida
 
-# Download em subpasta específica
-python hf_downloader.py --repo google/gemma-2b --subfolder models/gemma
-
-# Download apenas de arquivos safetensors
-python hf_downloader.py --repo meta-llama/Llama-2-7b --allow "*.safetensors"
-
-# Download de dataset
-python hf_downloader.py --repo squad --type dataset
-
-# Listar arquivos sem baixar
-python hf_downloader.py --repo meta-llama/Llama-2-7b --list
-
-# Aceitar criação de diretório automaticamente
-python hf_downloader.py --repo meta-llama/Llama-2-7b -y
+# Windows (PowerShell)
+$env:HF_DOWNLOAD_DIR = "D:\modelos"
 ~~~
-
-## 🌐 Uso em Ambientes Específicos
 
 ### Google Colab
+
 ~~~python
 !git clone https://github.com/SEU_USUARIO/hf-downloader.git
 %cd hf-downloader
-!pip install -r requirements.txt
+!pip install -q -r requirements.txt
 
-from google.colab import userdata
-import os
-os.environ['HF_TOKEN'] = userdata.get('HF_TOKEN')
-
-!python hf_downloader.py --repo meta-llama/Llama-2-7b -y
+# Adicione HF_TOKEN em: Painel lateral > Secrets
+from hf_downloader import download
+download("meta-llama/Llama-2-7b")
 ~~~
 
 ### Kaggle
-~~~python
-import os
-from kaggle_secrets import UserSecretsClient
-secrets = UserSecretsClient()
-os.environ['HF_TOKEN'] = secrets.get_secret("HF_TOKEN")
 
+~~~python
 !git clone https://github.com/SEU_USUARIO/hf-downloader.git
 %cd hf-downloader
-!pip install -r requirements.txt
-!python hf_downloader.py --repo meta-llama/Llama-2-7b -y
+!pip install -q -r requirements.txt
+
+# Adicione HF_TOKEN em: Add-ons > Secrets
+from kaggle_secrets import UserSecretsClient
+import os
+os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+
+from hf_downloader import download
+download("meta-llama/Llama-2-7b")
 ~~~
 
-## 📂 Locais de Download por Ambiente
+## Notas de portabilidade
 
-| Ambiente | Diretório Base |
-|----------|----------------|
-| Local    | Diretório atual |
-| Kaggle   | `/kaggle/working` |
-| Colab    | `/content` |
+- Caminhos usam `pathlib.Path` (funciona em Windows e Linux).
+- A subpasta de destino e validada contra *path traversal* e caminhos absolutos.
+- A saida forca UTF-8 para evitar `UnicodeEncodeError` no console do Windows.
+- `local_dir` grava arquivos reais (sem depender de links simbolicos).
+- Se `hf_transfer` estiver instalado, o download acelerado e ativado sozinho.
 
-## 📄 Licença
+## Testes
+
+~~~bash
+pip install pytest
+python -m pytest -q tests
+~~~
+
+## Licenca
 
 MIT License - veja [LICENSE](LICENSE) para detalhes.
